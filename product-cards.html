@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Cards - Filter & Add</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            transform: translateY(-2px);
+        }
+
+        .add-btn {
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .add-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .add-btn:active {
+            transform: translateY(0);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .product-card.hidden {
+            display: none;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #1f2937;
+        }
+
+        .product-description {
+            color: #6b7280;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .no-results.show {
+            display: block;
+        }
+
+        .no-results h2 {
+            font-size: 1.8rem;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .no-results p {
+            color: #9ca3af;
+            font-size: 1.1rem;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .product-card.new-card {
+            animation: slideIn 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛍️ Product Store</h1>
+            <p>Search and browse our amazing products</p>
+        </div>
+
+        <div class="controls">
+            <div class="search-box">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="🔍 Search products by name..."
+                    autocomplete="off"
+                >
+            </div>
+            <button class="add-btn" id="addProductBtn">
+                ➕ Add Sample Product
+            </button>
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+            <div class="product-card" data-product-title="wireless headphones">
+                <div class="product-image">🎧</div>
+                <div class="product-info">
+                    <h3 class="product-title">Wireless Headphones</h3>
+                    <p class="product-description">Premium noise-canceling headphones with 30-hour battery life.</p>
+                    <div class="product-price">$199.99</div>
+                    <div class="product-actions">
+                        <button class="btn btn-primary">Add to Cart</button>
+                        <button class="btn btn-secondary">Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card" data-product-title="smart watch">
+                <div class="product-image">⌚</div>
+                <div class="product-info">
+                    <h3 class="product-title">Smart Watch</h3>
+                    <p class="product-description">Track your fitness goals with our advanced smartwatch technology.</p>
+                    <div class="product-price">$299.99</div>
+                    <div class="product-actions">
+                        <button class="btn btn-primary">Add to Cart</button>
+                        <button class="btn btn-secondary">Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card" data-product-title="laptop backpack">
+                <div class="product-image">🎒</div>
+                <div class="product-info">
+                    <h3 class="product-title">Laptop Backpack</h3>
+                    <p class="product-description">Durable backpack with padded compartments for 15" laptops.</p>
+                    <div class="product-price">$79.99</div>
+                    <div class="product-actions">
+                        <button class="btn btn-primary">Add to Cart</button>
+                        <button class="btn btn-secondary">Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card" data-product-title="portable charger">
+                <div class="product-image">🔋</div>
+                <div class="product-info">
+                    <h3 class="product-title">Portable Charger</h3>
+                    <p class="product-description">20,000mAh power bank with fast charging support for all devices.</p>
+                    <div class="product-price">$49.99</div>
+                    <div class="product-actions">
+                        <button class="btn btn-primary">Add to Cart</button>
+                        <button class="btn btn-secondary">Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card" data-product-title="wireless mouse">
+                <div class="product-image">🖱️</div>
+                <div class="product-info">
+                    <h3 class="product-title">Wireless Mouse</h3>
+                    <p class="product-description">Ergonomic wireless mouse with precision tracking and long battery.</p>
+                    <div class="product-price">$39.99</div>
+                    <div class="product-actions">
+                        <button class="btn btn-primary">Add to Cart</button>
+                        <button class="btn btn-secondary">Details</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card" data-product-title="bluetooth speaker">
+                <div class="product-image">🔊</div>
+                <div class="product-info">
+                    <h3 class="product-title">Bluetooth Speaker</h3>
+                    <p class="product-description">Waterproof portable speaker with 360° sound and 12-hour playtime.</p>
+                    <div class="product-price">$89.99</div>
+                    <div class="product-actions">
+                        <button class="btn btn-primary">Add to Cart</button>
+                        <button class="btn btn-secondary">Details</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="no-results" id="noResults">
+            <h2>No products found</h2>
+            <p>Try adjusting your search terms</p>
+        </div>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const productsGrid = document.getElementById('productsGrid');
+        const addProductBtn = document.getElementById('addProductBtn');
+        const noResults = document.getElementById('noResults');
+
+        const sampleProducts = [
+            { emoji: '📱', title: 'Smartphone', description: 'Latest flagship phone with incredible camera and performance.', price: 899.99 },
+            { emoji: '💻', title: 'Laptop Computer', description: 'Powerful laptop perfect for work and creative projects.', price: 1299.99 },
+            { emoji: '📷', title: 'Digital Camera', description: 'Professional mirrorless camera with 4K video recording.', price: 1499.99 },
+            { emoji: '🎮', title: 'Gaming Console', description: 'Next-gen gaming console with stunning graphics.', price: 499.99 },
+            { emoji: '⌨️', title: 'Mechanical Keyboard', description: 'RGB backlit mechanical keyboard with custom switches.', price: 149.99 },
+            { emoji: '🖥️', title: 'Monitor Display', description: '27-inch 4K monitor with HDR support and 144Hz refresh rate.', price: 399.99 },
+            { emoji: '🎤', title: 'USB Microphone', description: 'Studio-quality microphone perfect for podcasting and streaming.', price: 129.99 },
+            { emoji: '📚', title: 'E-Reader Device', description: 'Lightweight e-reader with glare-free display and long battery.', price: 139.99 }
+        ];
+
+        let productCounter = 0;
+
+        function filterProducts() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.product-card');
+            let visible = 0;
+
+            for(let i = 0; i < cards.length; i++) {
+                const title = cards[i].getAttribute('data-product-title').toLowerCase();
+                if(title.includes(searchTerm)) {
+                    cards[i].classList.remove('hidden');
+                    visible++;
+                } else {
+                    cards[i].classList.add('hidden');
+                }
+            }
+
+            if(visible === 0) {
+                noResults.classList.add('show');
+            } else {
+                noResults.classList.remove('show');
+            }
+        }
+
+        searchInput.addEventListener('input', filterProducts);
+
+        function createProductCard(product) {
+            const card = document.createElement('div');
+            card.className = 'product-card new-card';
+            card.setAttribute('data-product-title', product.title.toLowerCase());
+            
+            card.innerHTML = `
+                <div class="product-image">${product.emoji}</div>
+                <div class="product-info">
+                    <h3 class="product-title">${product.title}</h3>
+                    <p class="product-description">${product.description}</p>
+                    <div class="product-price">$${product.price.toFixed(2)}</div>
+                    <div class="product-actions">
+                        <button class="btn btn-primary">Add to Cart</button>
+                        <button class="btn btn-secondary">Details</button>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        addProductBtn.addEventListener('click', function() {
+            const product = sampleProducts[productCounter % sampleProducts.length];
+            productCounter++;
+            
+            const newCard = createProductCard(product);
+            productsGrid.appendChild(newCard);
+            filterProducts();
+            
+            setTimeout(function() {
+                newCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        });
+
+        document.addEventListener('click', function(e) {
+            if(e.target.classList.contains('btn-primary')) {
+                const card = e.target.closest('.product-card');
+                const title = card.querySelector('.product-title').textContent;
+                alert('✅ "' + title + '" added to cart!');
+            }
+            
+            if(e.target.classList.contains('btn-secondary')) {
+                const card = e.target.closest('.product-card');
+                const title = card.querySelector('.product-title').textContent;
+                alert('ℹ️ Showing details for "' + title + '"');
+            }
+        });
+    </script>
+</body>
+</html>
